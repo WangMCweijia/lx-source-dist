@@ -1,7 +1,7 @@
 /*!
  * @name 聚合无损源 v2
  * @description 狐兔直连打头（五平台七档并发择优、母带/全景声），失败自动退第三方聚合兜底；加密容器一律不收
- * @version 2.1.12
+ * @version 2.1.13
  * @author 王工
  * @homepage https://github.com/WangMCweijia/lx-source-dist
  */
@@ -23,7 +23,7 @@
  * 所以加载时把源码里的 globalThis.lx 替换成注入参数，各用各的 lx 对象。
  */
 
-const AGG_VERSION = '2.1.12'
+const AGG_VERSION = '2.1.13'
 
 const ORDER_MAP = {"kw":["direct","molan","doubao"],"wy":["direct","molan","doubao"],"kg":["wmc","direct","wkg","doubao"],"mg":["direct","wmc","doubao","molan"],"tx":["wmc","direct","doubao","molan"]}
 
@@ -394,8 +394,11 @@ const hostOwner = (u) => {
 //   kg —— 本平台通道只剩 HYW 一条，实测 44% 覆盖；不放行的话剩下 56% 直接失败。
 //         放行的前提是 HYW 已由 WARM 在后台预热：借档只是「这次先出声」，
 //         同一首歌下次播放会命中预热好的原档，不会一直听别的平台的母版。
-// 其余平台自营 CDN 还出得来，维持「跨平台一律拒」，免得悄悄换了母版。
-const CROSS_OK = { tx: true, kg: true }
+//   mg —— 2026-12-16 实测本平台通道全灭：wmc 取不到符合档位的链接，
+//         豆包溯音酷我 CDN 410，墨澜拿不到歌曲 ID；direct 只能拿到酷我官方
+//         mobi.s 的跨平台链接，不放行的话 mg 三档全灭。放行后 mg 三档恢复
+//         （借酷我，日志标「跨平台补档 mg → kw」）。
+const CROSS_OK = { tx: true, kg: true, mg: true }
 
 // 一条链接能不能交出去。抽成独立函数是为了让「优先窗口」的迟到结果复用同一套判断：
 // 迟到的原档如果本身是加密容器或试听片段，写进缓存等于毒化后续所有播放。
